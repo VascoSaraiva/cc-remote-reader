@@ -1,0 +1,11 @@
+{
+  "name": "cc-reader-web-demo",
+  "private": true,
+  "description": "Demo website using the CC reader service",
+  "scripts": {
+    "start": "node --env-file=.env server.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}
