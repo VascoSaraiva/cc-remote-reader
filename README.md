@@ -103,3 +103,9 @@ PIN, relays the card, then quits. Build it into `build/`, registered for `ccread
 bash apps/mac/build.sh
 ```
 
+With the service running locally, `service/test-e2e.sh` runs a whole card reading the way the website would: it opens the Mac app (type the address PIN there), then prints which fields came back. `--show` prints their values.
+
+```bash
+bash service/test-e2e.sh
+```
+
