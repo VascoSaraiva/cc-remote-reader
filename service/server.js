@@ -38,7 +38,7 @@ apiServer.on('connection', socket => {
   }
 })
 
-// Let's Encrypt renews the certificate every ~60 days: pick up the new files without a restart.
+// Certificates get renewed: pick up the new files without a restart.
 if (tlsFiles) {
   setInterval(() => {
     try {

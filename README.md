@@ -22,6 +22,23 @@ Main flow:
 
 The address PIN is stored on the user's card, allowing the PIN entered by the user to be verified without ever leaving their device. The SDK sends a dummy address PIN ("0000") to the virtual reader on the server, which the reader app replaces with the actual PIN entered on the user's device before forwarding it to the real card.
 
+## Requirements
+
+Server:
+
+- Linux (amd64 or arm64) with Docker Engine
+- A domain whose DNS you manage, for a name like `cc.example.com`
+- A TLS certificate and key for that name, from any tool or provider, in `/opt/cc-reader/tls/` as
+  `fullchain.pem` and `privkey.pem`, readable by uid 10001 (the container's user). Renewed files are
+  picked up within a minute
+- Ports: 35990 open to the internet (reader apps), 8091 open to the website's server only
+- Outbound HTTPS: the SDK fetches the address from AMA, and the build downloads Debian packages and
+  AMA's source
+- About 2 GB of free disk and 2 GB of RAM (or swap) to build the image, which compiles AMA's SDK; the
+  image is about 300 MB and the running service uses a few tens of MB.
+
+Local tests: a Mac with Docker Desktop.
+
 ## Run the service locally (Docker Desktop)
 
 For local tests, `service/.env` needs only `API_SECRET`: everything else defaults to plain TCP.
@@ -36,3 +53,37 @@ docker run -d --name cc-reader --env-file .env -p 127.0.0.1:8091:8091 -p 127.0.0
 
 `docker logs cc-reader` should show `API on http://0.0.0.0:8091` and `relay on tcp://0.0.0.0:35990`.
 
+## Deployment (Linux server)
+
+Testing on an iPad needs the service deployed. The iPad app accepts plain TCP only to
+itself (localhost), so it can't use the service running on a developer computer: it needs the service at a host
+in its trusted list, over TLS, with a certificate the iPad trusts, which needs a public domain.
+
+On the server:
+
+1. Clone this repo and build the image: `cd service && docker build -t cc-reader .`
+2. Create `service/.env` from `.env.example`, `chmod 600` it, and set:
+   - `API_SECRET`: a new secret (`openssl rand -hex 32`)
+   - `API_ALLOWED_IPS`: the website's server IP
+   - `RELAY_PUBLIC_URL`: your host, e.g. `tls://cc.example.com:35990`
+3. Run it:
+
+   ```sh
+   docker run -d --name cc-reader --restart unless-stopped --env-file .env \
+     -p 8091:8091 -p 35990:35990 -v /opt/cc-reader/tls:/tls:ro \
+     --read-only --tmpfs /run:uid=10001,gid=10001 --tmpfs /tmp:uid=10001,gid=10001 \
+     --tmpfs /home/ccreader:uid=10001,gid=10001 --cap-drop ALL --security-opt no-new-privileges \
+     --memory 512m --pids-limit 256 --log-opt max-size=10m --log-opt max-file=3 cc-reader
+   ```
+
+   `docker logs cc-reader` should show `API on https://…` and `relay on tls://…`.
+4. Block the API port in the firewall for everyone but the website's server.
+
+   ```sh
+   iptables -I DOCKER-USER -p tcp -m conntrack --ctorigdstport 8091 ! -s <website server IP> -j DROP
+   ```
+
+   If the log shows the website's server refused as `172.17.0.1`, Docker is hiding real addresses:
+   fix that rather than allowing that address.
+5. In the website backend's `.env`: `CC_READER_URL=https://cc.example.com:8091` and
+   `CC_READER_SECRET` = `API_SECRET`.
