@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leitura do Cartão de Cidadão (demo)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Novo utilizador</h1>
+        <p class="muted">Demo do lado do browser da leitura do Cartão de Cidadão. Nada é guardado.</p>
+      </div>
+      <button type="button" id="read-card" class="primary">Ler Cartão de Cidadão</button>
+    </header>
+
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <form id="user-form" autocomplete="off">
+      <fieldset>
+        <legend>Identificação</legend>
+        <div class="field wide"><label for="name">Nome</label><input id="name" name="name"></div>
+        <div class="field"><label for="birthdate">Data de nascimento</label><input id="birthdate" name="birthdate" type="date"></div>
+        <div class="field"><label for="gender">Sexo</label>
+          <select id="gender" name="gender"><option value=""></option><option>Masculino</option><option>Feminino</option></select></div>
+        <div class="field"><label for="nationality">Nacionalidade</label><input id="nationality" name="nationality"></div>
+        <div class="field"><label for="nif">NIF</label><input id="nif" name="nif" inputmode="numeric"></div>
+        <div class="field"><label for="niss">NISS</label><input id="niss" name="niss" inputmode="numeric"></div>
+        <div class="field"><label for="idDocumentType">Tipo de documento</label>
+          <select id="idDocumentType" name="idDocumentType"><option value=""></option><option value="CC">Cartão de Cidadão</option><option value="Passaporte">Passaporte</option><option value="Outro">Outro</option></select></div>
+        <div class="field"><label for="idDocumentNumber">Número do documento</label><input id="idDocumentNumber" name="idDocumentNumber"></div>
+        <div class="field"><label for="idDocumentDate">Validade do documento</label><input id="idDocumentDate" name="idDocumentDate" type="date"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Morada</legend>
+        <div class="field wide"><label for="street">Rua</label><input id="street" name="street"></div>
+        <div class="field"><label for="door">Porta/Lote</label><input id="door" name="door"></div>
+        <div class="field"><label for="floor">Andar</label><input id="floor" name="floor"></div>
+        <div class="field"><label for="locality">Localidade</label><input id="locality" name="locality"></div>
+        <div class="field"><label for="zipCode">Código postal</label><input id="zipCode" name="zipCode" placeholder="0000-000"></div>
+      </fieldset>
+    </form>
+
+    <details>
+      <summary>Como funciona</summary>
+      <ol>
+        <li>O botão pede a este servidor uma leitura (<code>POST /api/reads</code>). O servidor chama o serviço de leitura com o segredo, que nunca chega ao browser, e devolve um link <code>ccreader://</code> com um token de uso único.</li>
+        <li>O link abre a app de leitura no iPad ou Mac. O PIN da morada é pedido na app e não sai do dispositivo.</li>
+        <li>A página consulta o progresso (<code>GET /api/reads/:id</code>) até chegar o resultado, que é entregue uma só vez, e preenche o formulário.</li>
+      </ol>
+    </details>
+  </main>
+
+  <dialog id="reader" aria-labelledby="reader-title">
+    <div class="dialog-head">
+      <h2 id="reader-title">Ler Cartão de Cidadão</h2>
+      <button type="button" id="close" class="icon" aria-label="Fechar" title="Fechar">✕</button>
+    </div>
+    <p>Insira o cartão no leitor ligado ao iPad ou Mac e abra a app de leitura. O PIN da morada é pedido na app e não sai do dispositivo.</p>
+    <div id="loading" class="spinner" aria-label="A iniciar"></div>
+    <a id="open-app" class="button primary block" href="#" hidden>Abrir app de leitura</a>
+    <ul id="steps" class="steps" hidden></ul>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div class="actions"><button type="button" id="retry" hidden>Tentar novamente</button></div>
+  </dialog>
+</body>
+</html>

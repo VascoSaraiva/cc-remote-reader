@@ -37,31 +37,74 @@ Server:
 - About 2 GB of free disk and 2 GB of RAM (or swap) to build the image, which compiles AMA's SDK; the
   image is about 300 MB and the running service uses a few tens of MB.
 
-Local tests: a Mac with Docker Desktop, the Xcode command-line tools and a smart card reader.
+Local tests: a Mac with Docker Desktop, the Xcode command-line tools, Node 20.6 or later and a smart card reader.
 
-## Run the service locally (Docker Desktop)
+## Reader apps
 
-For local tests, `service/.env` needs only `API_SECRET`: everything else defaults to plain TCP.
+There are two reader apps in this repository.
 
-```bash
-cd service && docker build -t cc-reader .
+The Mac app does on a Mac what the iPad app does: it opens from a reading link, asks for the address PIN, relays the card, then quits. `apps/mac/build.sh` builds it into `build/` and registers it for `ccreader://` links.
+
+The iPad app can be tested by opening `apps/ipad/CCReader.xcodeproj` in Xcode.
+
+A real card reading using the iPad app needs an iPad with iPadOS 16 or later, a USB-C smart card reader, and the
+deployed service (see [Deployment](#deployment)). The iPad simulator reaches the service running on the Mac, but has no card reader, so it only shows the app screens.
+
+Both apps are built with the relay hosts they accept and a prefix for their app IDs. Set them in `apps/settings.local.xcconfig` (git-ignored), which overrides `apps/settings.xcconfig`:
+
+```
+RELAY_HOSTS = cc.example.com
+BUNDLE_ID_PREFIX = com.example
 ```
 
-```bash
-docker run -d --name cc-reader --env-file .env -p 127.0.0.1:8091:8091 -p 127.0.0.1:35990:35990 cc-reader
-```
+## Quick local setup
 
-`docker logs cc-reader` should show `API on http://0.0.0.0:8091` and `relay on tcp://0.0.0.0:35990`.
+Run these from the repository root. Locally the service needs only a secret: everything else defaults
+to plain TCP on localhost.
 
-## Deployment (Linux server)
+1. Create the service's `.env` with a new secret, and the demo website's `.env` with the same one:
 
-Testing on an iPad needs the service deployed. The iPad app accepts plain TCP only to
-itself (localhost), so it can't use the service running on a developer computer: it needs the service at a host
-in its trusted list, over TLS, with a certificate the iPad trusts, which needs a public domain.
+   ```bash
+   echo "API_SECRET=$(openssl rand -hex 32)" > service/.env
+   ```
+
+   ```bash
+   echo "CC_READER_SECRET=$(grep '^API_SECRET=' service/.env | cut -d= -f2)" > web/.env
+   ```
+
+2. Build and start the service:
+
+   ```bash
+   docker build -t cc-reader service
+   ```
+
+   ```bash
+   docker run -d --name cc-reader --env-file service/.env -p 127.0.0.1:8091:8091 -p 127.0.0.1:35990:35990 cc-reader
+   ```
+
+3. Build the Mac reader app:
+
+   ```bash
+   bash apps/mac/build.sh
+   ```
+
+4. Start the demo website:
+
+   ```bash
+   cd web && npm start
+   ```
+
+5. Open http://127.0.0.1:8092, click "Ler Cartão de Cidadão" with the card in the reader, and type the address PIN in the Mac app.
+
+You can also quickly test the prototype via: `bash service/test-e2e.sh`.
+
+## Deployment
+
+Testing on an iPad needs the service deployed. The iPad app accepts plain TCP only to itself (localhost), so it can't use the service running on a developer computer: it needs the service at a host in its trusted list, over TLS, with a certificate the iPad trusts, which needs a public domain.
 
 On the server:
 
-1. Clone this repo and build the image: `cd service && docker build -t cc-reader .`
+1. Clone this repo and, from its root, build the image: `docker build -t cc-reader service`
 2. Create `service/.env` from `.env.example`, `chmod 600` it, and set:
    - `API_SECRET`: a new secret (`openssl rand -hex 32`)
    - `API_ALLOWED_IPS`: the website's server IP
@@ -69,7 +112,7 @@ On the server:
 3. Run it:
 
    ```sh
-   docker run -d --name cc-reader --restart unless-stopped --env-file .env \
+   docker run -d --name cc-reader --restart unless-stopped --env-file service/.env \
      -p 8091:8091 -p 35990:35990 -v /opt/cc-reader/tls:/tls:ro \
      --read-only --tmpfs /run:uid=10001,gid=10001 --tmpfs /tmp:uid=10001,gid=10001 \
      --tmpfs /home/ccreader:uid=10001,gid=10001 --cap-drop ALL --security-opt no-new-privileges \
@@ -87,35 +130,4 @@ On the server:
    fix that rather than allowing that address.
 5. In the website backend's `.env`: `CC_READER_URL=https://cc.example.com:8091` and
    `CC_READER_SECRET` = `API_SECRET`.
-6. Put your host in `RELAY_HOSTS` (see Reader app settings) and build the reader apps.
-
-## Reader app settings
-
-The list of servers an app will connect to is fixed when the app is built (RELAY_HOSTS in `settings.xcconfig`). A link naming any other server is refused, so a fake link can't send someone's card to an attacker's server.
-
-Without a host, the apps accept only localhost test links.
-
-## Mac reader app
-
-The Mac app does on a Mac what the iPad app does: it opens from a reading link, asks for the address
-PIN, relays the card, then quits. Build it into `build/`, registered for `ccreader://` links:
-
-```bash
-bash apps/mac/build.sh
-```
-
-With the service running locally, `service/test-e2e.sh` runs a whole card reading the way the website would: it opens the Mac app (type the address PIN there), then prints which fields came back. `--show` prints their values.
-
-```bash
-bash service/test-e2e.sh
-```
-
-## iPad app
-
-Open `apps/ipad/CCReader.xcodeproj` in Xcode. Under Signing & Capabilities, pick your team: a free
-Apple ID installs the app on your own iPad for 7 days; staff iPads (TestFlight or MDM) need a paid
-Apple Developer account. The app shows as "Leitor CC"; its icon in `Assets.xcassets` is a placeholder.
-
-A real card reading needs a USB-C iPad with iPadOS 16 or later, a USB-C smart card reader, and the
-deployed service. The iPad simulator reaches the service running on the Mac, but has no card reader,
-so it only shows the screens.
+6. Put your host in `RELAY_HOSTS` (see [Reader apps](#reader-apps)) and build the reader apps.
