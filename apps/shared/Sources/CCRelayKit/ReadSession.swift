@@ -45,4 +45,11 @@ public struct ReadSession {
         self.tls = tls
         self.token = token
     }
+
+    func connect() async throws -> RelayConnection {
+        let connection = RelayConnection(host: host, port: port, tls: tls)
+        try await connection.open()
+        try await connection.send(Data(token.utf8))
+        return connection
+    }
 }
