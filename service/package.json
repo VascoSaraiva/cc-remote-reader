@@ -1,0 +1,13 @@
+{
+  "name": "cc-reader-service",
+  "private": true,
+  "description": "Reads a portuguese ID card with the Autenticação.gov SDK on the server, relaying the card from the iPad app.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:worker": "sh worker/build.sh"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
