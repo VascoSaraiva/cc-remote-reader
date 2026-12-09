@@ -87,6 +87,7 @@ On the server:
    fix that rather than allowing that address.
 5. In the website backend's `.env`: `CC_READER_URL=https://cc.example.com:8091` and
    `CC_READER_SECRET` = `API_SECRET`.
+6. Put your host in `RELAY_HOSTS` (see Reader app settings) and build the reader apps.
 
 ## Reader app settings
 
@@ -109,3 +110,12 @@ With the service running locally, `service/test-e2e.sh` runs a whole card readin
 bash service/test-e2e.sh
 ```
 
+## iPad app
+
+Open `apps/ipad/CCReader.xcodeproj` in Xcode. Under Signing & Capabilities, pick your team: a free
+Apple ID installs the app on your own iPad for 7 days; staff iPads (TestFlight or MDM) need a paid
+Apple Developer account. The app shows as "Leitor CC"; its icon in `Assets.xcassets` is a placeholder.
+
+A real card reading needs a USB-C iPad with iPadOS 16 or later, a USB-C smart card reader, and the
+deployed service. The iPad simulator reaches the service running on the Mac, but has no card reader,
+so it only shows the screens.
