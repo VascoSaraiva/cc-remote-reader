@@ -1,0 +1,10 @@
+// Build settings for both reader apps. Put your own values in settings.local.xcconfig, which overrides these.
+
+// Relay hosts the apps accept links to (over TLS), space-separated, e.g. cc.example.com.
+// Empty: only localhost tests over plain TCP work.
+RELAY_HOSTS =
+
+// A reverse domain, for the app IDs.
+BUNDLE_ID_PREFIX = com.example
+
+#include? "settings.local.xcconfig"

@@ -87,3 +87,9 @@ On the server:
    fix that rather than allowing that address.
 5. In the website backend's `.env`: `CC_READER_URL=https://cc.example.com:8091` and
    `CC_READER_SECRET` = `API_SECRET`.
+
+## Reader app settings
+
+The list of servers an app will connect to is fixed when the app is built (RELAY_HOSTS in `settings.xcconfig`). A link naming any other server is refused, so a fake link can't send someone's card to an attacker's server.
+
+Without a host, the apps accept only localhost test links.
