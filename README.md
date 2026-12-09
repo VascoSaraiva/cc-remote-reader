@@ -21,3 +21,18 @@ Main flow:
 5. The SDK fetches the address from AMA; the website's backend collects the result and passes it to the browser, which fills the form.
 
 The address PIN is stored on the user's card, allowing the PIN entered by the user to be verified without ever leaving their device. The SDK sends a dummy address PIN ("0000") to the virtual reader on the server, which the reader app replaces with the actual PIN entered on the user's device before forwarding it to the real card.
+
+## Run the service locally (Docker Desktop)
+
+For local tests, `service/.env` needs only `API_SECRET`: everything else defaults to plain TCP.
+
+```bash
+cd service && docker build -t cc-reader .
+```
+
+```bash
+docker run -d --name cc-reader --env-file .env -p 127.0.0.1:8091:8091 -p 127.0.0.1:35990:35990 cc-reader
+```
+
+`docker logs cc-reader` should show `API on http://0.0.0.0:8091` and `relay on tcp://0.0.0.0:35990`.
+
