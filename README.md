@@ -9,7 +9,7 @@ Main components:
 - **Web app** (backend + browser page): opens the reader app with a `ccreader://` link, and fills the form with the result.
 - **Reader app**: runs on the user's device, asks for the address PIN, and passes card commands between the USB reader and the service.
 - **Reader service**: runs on a Linux server. Gives the web app's backend an API to start reads and collect results, and accepts the reader app's connection.
-- **SDK worker**: runs the official Autenticação.gov SDK to read the ID and address; the SDK gets the address from AMA.
+- **SDK worker**: runs the official Autenticação.gov SDK to read the identity data and the address; the SDK gets the address from AMA.
 - **Virtual reader** (vpcd): a fake card reader on the server; what the SDK sends to it goes to the real card through the reader app.
 
 Main flow:
