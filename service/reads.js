@@ -19,6 +19,7 @@ function createRead () {
     slot,
     status: 'waiting_for_app',
     result: null,
+    worker: null,
     timer: null
   }
   read.timer = setTimeout(() => finish(read, { ok: false, error: 'app_timeout', message: 'A app de leitura não ligou a tempo.' }), config.appConnectTimeout * 1000)
@@ -33,6 +34,8 @@ function finish (read, result) {
   read.result = result
   read.status = result.ok ? 'done' : 'error'
   read.token = null
+  if (read.worker) read.worker.kill()
+  if (read.sockets) read.sockets.forEach(s => s.destroy())
   busySlots.delete(read.slot.port)
   // Forget uncollected results after a while.
   read.timer = setTimeout(() => reads.delete(read.id), config.resultTtl * 1000)
