@@ -8,6 +8,9 @@ const config = {
   apiSecret: process.env.API_SECRET || '',
   relayHost: process.env.RELAY_HOST || '0.0.0.0',
   relayPort: Number(process.env.RELAY_PORT || 35990),
+  tlsCert: process.env.TLS_CERT || '',
+  tlsKey: process.env.TLS_KEY || '',
+  apiAllowedIps: (process.env.API_ALLOWED_IPS || '').split(',').map(ip => ip.trim()).filter(Boolean),
   // What the device app connects to, e.g. tls://cc.example.com:35990 (tcp:// only for local tests)
   relayPublicUrl: process.env.RELAY_PUBLIC_URL || 'tcp://127.0.0.1:35990',
   worker: process.env.WORKER || path.join(__dirname, 'worker', 'ccread'),
