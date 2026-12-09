@@ -37,7 +37,7 @@ Server:
 - About 2 GB of free disk and 2 GB of RAM (or swap) to build the image, which compiles AMA's SDK; the
   image is about 300 MB and the running service uses a few tens of MB.
 
-Local tests: a Mac with Docker Desktop.
+Local tests: a Mac with Docker Desktop, the Xcode command-line tools and a smart card reader.
 
 ## Run the service locally (Docker Desktop)
 
@@ -93,3 +93,13 @@ On the server:
 The list of servers an app will connect to is fixed when the app is built (RELAY_HOSTS in `settings.xcconfig`). A link naming any other server is refused, so a fake link can't send someone's card to an attacker's server.
 
 Without a host, the apps accept only localhost test links.
+
+## Mac reader app
+
+The Mac app does on a Mac what the iPad app does: it opens from a reading link, asks for the address
+PIN, relays the card, then quits. Build it into `build/`, registered for `ccreader://` links:
+
+```bash
+bash apps/mac/build.sh
+```
+
